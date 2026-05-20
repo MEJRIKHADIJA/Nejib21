@@ -20,6 +20,8 @@ AI Chat — query student profiles in natural language
 
 
  Context
+
+
 Built for Arc en Ciel, a Tunisian special education association supporting children with Down syndrome aged 5–10. This platform replaces fully manual, paper-based workflows with a structured digital system and AI-generated insights to support teachers and directors in decision-making.
 
  License
