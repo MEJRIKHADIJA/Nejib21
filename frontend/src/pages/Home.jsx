@@ -40,6 +40,15 @@ const MODULES = [
     surface: '#EEEAFD',
     stat: 'Mémoire pédagogique',
   },
+  {
+    to: '/eleves',
+    tag: 'Dossier',
+    title: 'Liste des élèves',
+    desc: 'Consulter les élèves par classe, ouvrir leur fiche et ajouter leur photo.',
+    accent: '#0F766E',
+    surface: '#E7F3EF',
+    stat: 'Fiches enfants',
+  },
 ]
 
 const FEATURES = [

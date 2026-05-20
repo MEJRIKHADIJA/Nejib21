@@ -3,6 +3,7 @@ import EvaluationForm from '../components/EvaluationForm'
 import { useEvaluation } from '../hooks/useEvaluation'
 import { useApp } from '../context/AppContext'
 import { studentsApi } from '../api/client'
+import StudentIdentityCard from '../components/StudentIdentityCard'
 import { GS_FINAL_SPECIALIZATION_CONFIG } from '../constants/director'
 import { ORIENTATION_SUBMISSION_STEPS } from '../constants/submissionProgress'
 import { buildEvaluationStudentRoster } from '../utils/evaluationRoster'
@@ -129,6 +130,15 @@ export default function OrientationPage() {
             background: '#fff', borderRadius: 12, padding: 20,
             boxShadow: '0 1px 6px rgba(0,0,0,0.08)',
           }}>
+            <div style={{ marginBottom: 16 }}>
+              <StudentIdentityCard
+                student={student}
+                classKey={FIXED_CLASS}
+                title="Élève sélectionné"
+                accent="#BA7517"
+                surface="#FFF8EB"
+              />
+            </div>
             <h3 style={{ fontSize: 13, fontWeight: 700, color: '#BA7517', marginBottom: 14, textTransform: 'uppercase', letterSpacing: 0.8 }}>
               Grille d'évaluation — {student.name}
             </h3>

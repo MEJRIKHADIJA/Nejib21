@@ -1,11 +1,17 @@
 import asyncio
 
 from fastapi import APIRouter, HTTPException, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Dict, List, Optional
 
 from config import settings
-from services.excel_parser import get_criteria_for_class
+from services.excel_parser import (
+    SHEET_MAP,
+    add_criterion_for_class,
+    delete_criterion_for_class,
+    get_criteria_for_class,
+    update_criterion_for_class,
+)
 from services.persistence import (
     get_evaluation_detail,
     get_student_by_id,
@@ -46,6 +52,12 @@ class ClassEvalRequest(BaseModel):
     persist: bool = True
 
 
+class CriterionWriteRequest(BaseModel):
+    criterion: str
+    category: str = "Général"
+    target_score: int = Field(ge=1, le=5)
+
+
 async def _safe_ai_text(coro, unavailable_message: str) -> str:
     try:
         return await asyncio.wait_for(coro, timeout=INDIVIDUAL_AI_TIMEOUT_SECONDS)
@@ -58,20 +70,74 @@ async def _safe_ai_text(coro, unavailable_message: str) -> str:
         return f"{unavailable_message} : {str(e)}"
 
 
-@router.get("/criteria/{class_key}")
-def get_criteria(class_key: str):
-    from services.excel_parser import SHEET_MAP
+def _ensure_known_class(class_key: str) -> None:
     if class_key not in SHEET_MAP:
         raise HTTPException(
             status_code=404,
             detail=f"Classe '{class_key}' inconnue. Classes valides : {list(SHEET_MAP.keys())}"
         )
+
+
+@router.get("/criteria/{class_key}")
+def get_criteria(class_key: str):
+    _ensure_known_class(class_key)
     criteria = get_criteria_for_class(class_key)
     if not criteria:
         raise HTTPException(
             status_code=500,
             detail=f"Aucun critère chargé pour '{class_key}'. Vérifiez le fichier Excel."
         )
+    return {"class_key": class_key, "criteria": criteria}
+
+
+@router.post("/criteria/{class_key}")
+def create_criterion(class_key: str, payload: CriterionWriteRequest):
+    _ensure_known_class(class_key)
+
+    try:
+        criteria = add_criterion_for_class(
+            class_key=class_key,
+            criterion=payload.criterion,
+            category=payload.category,
+            target_score=payload.target_score,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    return {"class_key": class_key, "criteria": criteria}
+
+
+@router.put("/criteria/{class_key}/{criterion_id}")
+def update_criterion(class_key: str, criterion_id: int, payload: CriterionWriteRequest):
+    _ensure_known_class(class_key)
+
+    try:
+        criteria = update_criterion_for_class(
+            class_key=class_key,
+            criterion_id=criterion_id,
+            criterion=payload.criterion,
+            category=payload.category,
+            target_score=payload.target_score,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    return {"class_key": class_key, "criteria": criteria}
+
+
+@router.delete("/criteria/{class_key}/{criterion_id}")
+def delete_criterion(class_key: str, criterion_id: int):
+    _ensure_known_class(class_key)
+
+    try:
+        criteria = delete_criterion_for_class(class_key, criterion_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
     return {"class_key": class_key, "criteria": criteria}
 
 

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { evalApi, studentsApi } from '../api/client'
 import { useApp } from '../context/AppContext'
+import { useProfile } from '../context/ProfileContext'
 import ClassHistoryPanel from '../components/ClassHistoryPanel'
 import {
   DIRECTOR_CLASS_FLOW,
@@ -10,6 +12,8 @@ import {
 } from '../constants/director'
 
 export default function DirectorReportPage() {
+  const navigate = useNavigate()
+  const { profile } = useProfile()
   const {
     directorWorkspace,
     initializeDirectorWorkspace,
@@ -189,6 +193,7 @@ export default function DirectorReportPage() {
   const orientationDoneCount = gsFinalStudents.filter(
     student => orientationResultsByStudent[student.id]?.recommended
   ).length
+  const canManageAccessCodes = profile.roleVariant === 'presidente'
 
   if (loading) {
     return (
@@ -222,7 +227,7 @@ export default function DirectorReportPage() {
         <span style={heroBadgeStyle}>Direction</span>
         <h1 style={heroTitleStyle}>Rapport de passage par classe</h1>
         <p style={heroTextStyle}>
-          La directrice valide les passages de niveau. Quand un eleve est accepte,
+          La direction valide les passages de niveau. Quand un eleve est accepte,
           il disparait de la liste de sa classe actuelle et apparait dans le niveau suivant.
           Seuls les eleves ayant atteint le seuil dans la derniere evaluation de classe
           apparaissent dans cette liste.
@@ -246,6 +251,46 @@ export default function DirectorReportPage() {
           >
             {historyOpen ? 'Masquer l’historique' : 'Voir l’historique des évaluations'}
           </button>
+
+          {canManageAccessCodes && (
+            <>
+              <button
+                type="button"
+                onClick={() => navigate('/directrice/codes-acces')}
+                style={{
+                  border: 'none',
+                  borderRadius: 12,
+                  padding: '12px 18px',
+                  background: '#ffffff',
+                  color: '#0f766e',
+                  fontSize: 14,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  boxShadow: '0 10px 26px rgba(255,255,255,0.18)',
+                }}
+              >
+                Gérer les codes d'accès
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate('/directrice/educatrices')}
+                style={{
+                  border: 'none',
+                  borderRadius: 12,
+                  padding: '12px 18px',
+                  background: '#ffffff',
+                  color: '#0f766e',
+                  fontSize: 14,
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  boxShadow: '0 10px 26px rgba(255,255,255,0.18)',
+                }}
+              >
+                Gérer les éducatrices
+              </button>
+            </>
+          )}
         </div>
       </section>
 

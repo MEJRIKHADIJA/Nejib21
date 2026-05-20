@@ -10,20 +10,36 @@ import DirectorReportPage from './pages/DirectorReportPage'
 import DirectorApplicationPage from './pages/DirectorApplicationPage'
 import TeacherHistoryPage from './pages/TeacherHistoryPage'
 import DirectorHistoryPage from './pages/DirectorHistoryPage'
+import DirectorCriteriaPage from './pages/DirectorCriteriaPage'
+import DirectorAccessDirectoryPage from './pages/DirectorAccessDirectoryPage'
+import PresidenteResetPasswordPage from './pages/PresidenteResetPasswordPage'
+import StudentDirectoryPage from './pages/StudentDirectoryPage'
+import TeacherManagementPage from './pages/TeacherManagementPage'
 
-const NAV_BY_ROLE = {
-  ENSEIGNANTE: [
-    { to: '/dashboard/enseignante', label: 'Accueil', icon: '🏠' },
-    { to: '/evaluation', label: 'Evaluation individuelle', icon: '👤' },
-    { to: '/classe', label: 'Mode classe', icon: '👥' },
-    { to: '/orientation', label: 'Orientation GS', icon: '🎯' },
-    { to: '/historique', label: 'Historique', icon: '🕘' },
-  ],
-  DIRECTRICE: [
+const TEACHER_NAV_ITEMS = [
+  { to: '/dashboard/enseignante', label: 'Accueil', icon: '🏠' },
+  { to: '/eleves', label: 'Élèves', icon: '🧒' },
+  { to: '/evaluation', label: 'Evaluation individuelle', icon: '👤' },
+  { to: '/classe', label: 'Mode classe', icon: '👥' },
+  { to: '/orientation', label: 'Orientation GS', icon: '🎯' },
+  { to: '/historique', label: 'Historique', icon: '🕘' },
+]
+
+function getDirectorNavItems(profile) {
+  const baseItems = [
     { to: '/directrice/rapport', label: 'Rapport', icon: '📋' },
+    { to: '/directrice/eleves', label: 'Élèves', icon: '🧒' },
     { to: '/directrice/candidature', label: 'Candidature', icon: '📝' },
+    { to: '/directrice/criteres', label: 'Liste des critères', icon: '🧩' },
     { to: '/directrice/historique', label: 'Historique', icon: '🕘' },
-  ],
+  ]
+
+  if (profile.roleVariant === 'presidente') {
+    baseItems.splice(2, 0, { to: '/directrice/codes-acces', label: "Codes d'accès", icon: '🔐' })
+    baseItems.splice(3, 0, { to: '/directrice/educatrices', label: 'Éducatrices', icon: '👩‍🏫' })
+  }
+
+  return baseItems
 }
 
 function getDefaultPath(role) {
@@ -46,18 +62,24 @@ export default function App() {
   const { pathname } = useLocation()
   const { profile } = useProfile()
 
-  const isAccueil = pathname === '/accueil' || pathname === '/'
-  const navItems = profile.role ? NAV_BY_ROLE[profile.role] || [] : []
+  const isStandalonePage = pathname === '/accueil'
+    || pathname === '/'
+    || pathname === '/presidente/reinitialisation'
+  const navItems = profile.role === 'ENSEIGNANTE'
+    ? TEACHER_NAV_ITEMS
+    : profile.role === 'DIRECTRICE'
+      ? getDirectorNavItems(profile)
+      : []
   const appHomeLink = profile.role ? getDefaultPath(profile.role) : '/accueil'
 
   return (
     <div style={{ fontFamily: "'DM Sans','Segoe UI',sans-serif", minHeight: '100vh', background: '#F3F5F7' }}>
 
       {/* Profile bar — shown on all protected pages */}
-      {!isAccueil && <ProfileBar />}
+      {!isStandalonePage && <ProfileBar />}
 
       {/* Main nav — only shown when logged in and not on accueil */}
-      {!isAccueil && profile.role && (
+      {!isStandalonePage && profile.role && (
         <header style={{
           background: '#102231',
           borderBottom: '1px solid rgba(255,255,255,0.06)',
@@ -98,17 +120,23 @@ export default function App() {
 
       <main style={{
         maxWidth: 1180, margin: '0 auto',
-        padding: isAccueil ? 0 : '32px 20px',
+        padding: isStandalonePage ? 0 : '32px 20px',
       }}>
         <Routes>
           <Route path="/" element={<AccueilPage />} />
           <Route path="/accueil" element={<AccueilPage />} />
+          <Route path="/presidente/reinitialisation" element={<PresidenteResetPasswordPage />} />
+          <Route path="/eleves" element={<ProtectedRoute role="ENSEIGNANTE"><StudentDirectoryPage /></ProtectedRoute>} />
           <Route path="/evaluation" element={<ProtectedRoute role="ENSEIGNANTE"><EvaluationPage /></ProtectedRoute>} />
           <Route path="/classe" element={<ProtectedRoute role="ENSEIGNANTE"><ClassDashboardPage /></ProtectedRoute>} />
           <Route path="/orientation" element={<ProtectedRoute role="ENSEIGNANTE"><OrientationPage /></ProtectedRoute>} />
           <Route path="/historique" element={<ProtectedRoute role="ENSEIGNANTE"><TeacherHistoryPage /></ProtectedRoute>} />
           <Route path="/directrice/rapport" element={<ProtectedRoute role="DIRECTRICE"><DirectorReportPage /></ProtectedRoute>} />
+          <Route path="/directrice/eleves" element={<ProtectedRoute role="DIRECTRICE"><StudentDirectoryPage /></ProtectedRoute>} />
           <Route path="/directrice/candidature" element={<ProtectedRoute role="DIRECTRICE"><DirectorApplicationPage /></ProtectedRoute>} />
+          <Route path="/directrice/criteres" element={<ProtectedRoute role="DIRECTRICE"><DirectorCriteriaPage /></ProtectedRoute>} />
+          <Route path="/directrice/codes-acces" element={<ProtectedRoute role="DIRECTRICE"><DirectorAccessDirectoryPage /></ProtectedRoute>} />
+          <Route path="/directrice/educatrices" element={<ProtectedRoute role="DIRECTRICE"><TeacherManagementPage /></ProtectedRoute>} />
           <Route path="/directrice/historique" element={<ProtectedRoute role="DIRECTRICE"><DirectorHistoryPage /></ProtectedRoute>} />
           <Route path="/dashboard/enseignante" element={<ProtectedRoute role="ENSEIGNANTE"><Home /></ProtectedRoute>} />
           <Route path="/dashboard/directrice" element={<ProtectedRoute role="DIRECTRICE"><Navigate to="/directrice/rapport" replace /></ProtectedRoute>} />

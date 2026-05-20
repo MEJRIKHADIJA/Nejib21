@@ -5,6 +5,7 @@ export default function ProfileBar() {
   if (!profile.role) return null
 
   const isEns = profile.role === 'ENSEIGNANTE'
+  const roleTitle = profile.roleLabel || 'Présidente'
 
   return (
     <div style={{
@@ -23,7 +24,7 @@ export default function ProfileBar() {
         <span style={{ fontSize: 22 }}>{isEns ? '👩‍🏫' : '👩‍💼'}</span>
         <div>
           <div style={{ fontSize: 13, fontWeight: 700, lineHeight: 1 }}>
-            {isEns ? profile.userName : 'Directrice'}
+            {isEns ? profile.userName : roleTitle}
           </div>
           {profile.niveauNom && (
             <div style={{ fontSize: 11, opacity: 0.75, marginTop: 2 }}>

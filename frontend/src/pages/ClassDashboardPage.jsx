@@ -4,6 +4,7 @@ import EvaluationForm from '../components/EvaluationForm'
 import DirectorSummary from '../components/DirectorSummary'
 import RadarChart from '../components/RadarChart'
 import ReportViewer from '../components/ReportViewer'
+import StudentIdentityCard from '../components/StudentIdentityCard'
 import { useEvaluation } from '../hooks/useEvaluation'
 import { useApp } from '../context/AppContext'
 import { useProfile } from '../context/ProfileContext'
@@ -261,6 +262,16 @@ export default function ClassDashboardPage() {
             }}>
               {classKey}
             </span>
+          </div>
+
+          <div style={{ marginBottom: 18 }}>
+            <StudentIdentityCard
+              student={students[currentIdx]}
+              classKey={classKey}
+              title="Élève en cours d’évaluation"
+              accent="#534AB7"
+              surface="#F5F3FF"
+            />
           </div>
 
           <div style={{

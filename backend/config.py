@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     groq_max_retries: int = 3
     groq_retry_backoff_seconds: float = 2.0
     sqlite_file_name: str = "edueval_data.sqlite3"
+    backend_public_url: str = "http://localhost:8000"
 
     @property
     def excel_path(self) -> Path:
@@ -32,6 +33,10 @@ class Settings(BaseSettings):
     @property
     def sqlite_path(self) -> Path:
         return BASE_DIR / "data" / self.sqlite_file_name
+
+    @property
+    def uploads_path(self) -> Path:
+        return BASE_DIR / "data" / "uploads"
 
     app_name: str = "EduEval MVP"
     debug: bool = True

@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
+from fastapi.staticfiles import StaticFiles
 
 from config import settings
 from routers import ai_chat, enseignates, eval, students
@@ -12,6 +13,8 @@ app = FastAPI(
     description="Educational Evaluation Platform MVP",
     version="1.0.0",
 )
+
+settings.uploads_path.mkdir(parents=True, exist_ok=True)
 
 app.add_middleware(
     CORSMiddleware,
@@ -29,6 +32,7 @@ app.include_router(students.router)
 app.include_router(eval.router)
 app.include_router(ai_chat.router)
 app.include_router(enseignates.router)
+app.mount("/uploads", StaticFiles(directory=str(settings.uploads_path)), name="uploads")
 
 
 @app.on_event("startup")

@@ -5,6 +5,7 @@ import RadarChart from '../components/RadarChart'
 import ReportViewer from '../components/ReportViewer'
 import AIChat from '../components/AIChat'
 import StudentHistoryPanel from '../components/StudentHistoryPanel'
+import StudentIdentityCard from '../components/StudentIdentityCard'
 import { useEvaluation } from '../hooks/useEvaluation'
 import { useApp } from '../context/AppContext'
 import { useProfile } from '../context/ProfileContext'
@@ -237,6 +238,15 @@ export default function EvaluationPage() {
 
         {classKey && student && (
           <Card title={`2. Évaluation — ${student.name}`}>
+            <div style={{ marginBottom: 16 }}>
+              <StudentIdentityCard
+                student={student}
+                classKey={classKey}
+                title="Élève sélectionné"
+                accent="#1F4E6D"
+                surface="#F0F7FA"
+              />
+            </div>
             <EvaluationForm
               key={`${classKey}-${student.id}`}
               classKey={classKey}

@@ -15,15 +15,27 @@ NIVEAUX = [
 ]
 
 ENSEIGNANTES = [
-    {"id": "ens_1", "nom": "Fatma Ben Ali",  "niveauId": "niveau_1"},
-    {"id": "ens_2", "nom": "Sonia Trabelsi", "niveauId": "niveau_2"},
-    {"id": "ens_3", "nom": "Amira Chaabane", "niveauId": "niveau_3"},
-    {"id": "ens_4", "nom": "Nadia Bouaziz",  "niveauId": "niveau_4"},
-    {"id": "ens_5", "nom": "Rim Jelassi",    "niveauId": "niveau_5"},
-    {"id": "ens_6", "nom": "Hela Mbarki",    "niveauId": "niveau_6"},
-    {"id": "ens_7", "nom": "Salma Khedher",  "niveauId": "niveau_7"},
-    {"id": "ens_8", "nom": "Ines Hamdi",     "niveauId": "niveau_8"},
+    {"id": "ens_1", "nom": "Fatma Ben Ali",  "niveauId": "niveau_1", "accessCode": "ENS1001"},
+    {"id": "ens_2", "nom": "Sonia Trabelsi", "niveauId": "niveau_2", "accessCode": "ENS1002"},
+    {"id": "ens_3", "nom": "Amira Chaabane", "niveauId": "niveau_3", "accessCode": "ENS1003"},
+    {"id": "ens_4", "nom": "Nadia Bouaziz",  "niveauId": "niveau_4", "accessCode": "ENS1004"},
+    {"id": "ens_5", "nom": "Rim Jelassi",    "niveauId": "niveau_5", "accessCode": "ENS1005"},
+    {"id": "ens_6", "nom": "Hela Mbarki",    "niveauId": "niveau_6", "accessCode": "ENS1006"},
+    {"id": "ens_7", "nom": "Salma Khedher",  "niveauId": "niveau_7", "accessCode": "ENS1007"},
+    {"id": "ens_8", "nom": "Ines Hamdi",     "niveauId": "niveau_8", "accessCode": "ENS1008"},
 ]
+
+DIRECTION_ACCESS = [
+    {"id": "directrice", "roleVariant": "directrice", "nom": "Directrice", "accessCode": "DIR2026"},
+]
+
+PRESIDENTE_ACCESS = {
+    "id": "presidente",
+    "roleVariant": "presidente",
+    "nom": "Présidente",
+    "email": "khadyjamejri2003@gmail.com",
+    "password": "arcenciel2026",
+}
 
 # Niveau lookup
 _niveau_map = {n["id"]: n for n in NIVEAUX}
@@ -39,3 +51,11 @@ def get_enseignante_by_id(ens_id: str):
         if e["id"] == ens_id:
             return {**e, "niveau": _niveau_map[e["niveauId"]]}
     return None
+
+
+def get_direction_access():
+    return [entry.copy() for entry in DIRECTION_ACCESS]
+
+
+def get_presidente_access():
+    return {key: value for key, value in PRESIDENTE_ACCESS.items() if key != "password"}
